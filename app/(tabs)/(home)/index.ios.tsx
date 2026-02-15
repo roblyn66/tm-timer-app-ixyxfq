@@ -294,10 +294,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   timerText: {
-    fontSize: 120,
+    fontSize: 84,
     fontWeight: '200',
     color: colors.text,
-    letterSpacing: 8,
+    letterSpacing: 6,
     marginBottom: 40,
   },
   phaseText: {
