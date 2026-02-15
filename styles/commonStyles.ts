@@ -2,15 +2,17 @@
 import { StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 export const colors = {
-  primary: '#1a2332',    // Deep navy
-  secondary: '#2a3544',  // Charcoal
-  accent: '#4a5568',     // Muted grey
-  background: '#0f1419', // Very dark navy
-  backgroundAlt: '#1a2332',
+  primary: '#2d3a2e',    // Deep green
+  secondary: '#4a3f35',  // Brown
+  accent: '#5a6f5b',     // Muted green
+  background: '#1a1612', // Very dark brown
+  backgroundAlt: '#2d3a2e',
   text: '#ffffff',       // Pure white
-  textSecondary: '#a0aec0', // Muted grey text
-  card: '#1a2332',
-  highlight: '#3b4a5a',  // Subtle highlight
+  textSecondary: '#a8b5a9', // Muted green-grey text
+  card: '#2d3a2e',
+  highlight: '#3f4f40',  // Subtle green highlight
+  buttonGreen: '#3d5a3e', // Button green
+  buttonBrown: '#5a4a3d', // Button brown
 };
 
 export const buttonStyles = StyleSheet.create({

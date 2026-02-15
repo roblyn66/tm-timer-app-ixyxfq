@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
-import { StyleSheet, View, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
 import { colors } from "@/styles/commonStyles";
 import { IconSymbol } from "@/components/IconSymbol";
 import * as Haptics from "expo-haptics";
@@ -11,7 +11,7 @@ export default function HomeScreen() {
   const [isRunning, setIsRunning] = useState(false);
   const [chimeEnabled, setChimeEnabled] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const hasPlayedChime = useRef(false);
   const hasPlayedStartVoice = useRef(false);
@@ -74,14 +74,19 @@ export default function HomeScreen() {
     console.log("Voice prompt requested:", type);
   };
 
-  const handleStart = () => {
-    console.log("User tapped Start button");
-    setIsRunning(true);
+  const handleStartPause = () => {
+    if (isRunning) {
+      console.log("User tapped Pause button");
+      setIsRunning(false);
+    } else {
+      console.log("User tapped Start button");
+      setIsRunning(true);
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
-  const handleStop = () => {
-    console.log("User tapped Stop button");
+  const handleRestart = () => {
+    console.log("User tapped Restart button");
     setIsRunning(false);
     setSeconds(-60);
     hasPlayedChime.current = false;
@@ -113,9 +118,26 @@ export default function HomeScreen() {
 
   const timeDisplay = formatTime(seconds);
   const phaseText = getPhaseText();
+  const buttonText = isRunning ? "Pause" : "Start";
 
   return (
     <View style={styles.container}>
+      <TouchableOpacity 
+        style={styles.infoButton}
+        onPress={() => {
+          console.log("User tapped info button");
+          setShowInfo(true);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }}
+      >
+        <IconSymbol 
+          ios_icon_name="info.circle" 
+          android_material_icon_name="info" 
+          size={28} 
+          color={colors.textSecondary} 
+        />
+      </TouchableOpacity>
+
       <View style={styles.header}>
         <Text style={styles.appTitle}>Transcendental</Text>
         <Text style={styles.appTitle}>Meditation Timer</Text>
@@ -128,65 +150,111 @@ export default function HomeScreen() {
         ) : null}
       </View>
 
-      <View style={styles.buttonContainer}>
-        {!isRunning ? (
-          <TouchableOpacity style={styles.startButton} onPress={handleStart}>
-            <Text style={styles.startButtonText}>Start</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity style={styles.stopButton} onPress={handleStop}>
-            <Text style={styles.stopButtonText}>Stop</Text>
-          </TouchableOpacity>
-        )}
+      <View style={styles.bottomButtonContainer}>
+        <TouchableOpacity style={styles.startPauseButton} onPress={handleStartPause}>
+          <Text style={styles.buttonText}>{buttonText}</Text>
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.restartButton} onPress={handleRestart}>
+          <IconSymbol 
+            ios_icon_name="arrow.clockwise" 
+            android_material_icon_name="refresh" 
+            size={24} 
+            color={colors.text} 
+          />
+        </TouchableOpacity>
       </View>
 
-      <TouchableOpacity 
-        style={styles.settingsButton}
-        onPress={() => {
-          console.log("User tapped settings button");
-          setShowSettings(!showSettings);
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }}
+      <Modal
+        visible={showInfo}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowInfo(false)}
       >
-        <IconSymbol 
-          ios_icon_name="gear" 
-          android_material_icon_name="settings" 
-          size={24} 
-          color={colors.textSecondary} 
-        />
-      </TouchableOpacity>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>About</Text>
+            <TouchableOpacity 
+              onPress={() => {
+                console.log("User closed info modal");
+                setShowInfo(false);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }}
+              style={styles.closeButton}
+            >
+              <IconSymbol 
+                ios_icon_name="xmark" 
+                android_material_icon_name="close" 
+                size={24} 
+                color={colors.text} 
+              />
+            </TouchableOpacity>
+          </View>
 
-      {showSettings ? (
-        <View style={styles.settingsPanel}>
-          <TouchableOpacity 
-            style={styles.settingRow}
-            onPress={() => {
-              console.log("Toggling chime - current:", chimeEnabled);
-              setChimeEnabled(!chimeEnabled);
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            }}
-          >
-            <Text style={styles.settingText}>Chime at 20:00</Text>
-            <View style={[styles.toggle, chimeEnabled && styles.toggleActive]}>
-              <View style={[styles.toggleCircle, chimeEnabled && styles.toggleCircleActive]} />
-            </View>
-          </TouchableOpacity>
+          <ScrollView style={styles.modalContent} contentContainerStyle={styles.modalContentContainer}>
+            <Text style={styles.modalSectionTitle}>Transcendental Meditation</Text>
+            <Text style={styles.modalText}>
+              Transcendental Meditation is a silent mantra-based meditation technique practiced for 20 minutes twice daily while sitting comfortably with closed eyes.
+            </Text>
 
-          <TouchableOpacity 
-            style={styles.settingRow}
-            onPress={() => {
-              console.log("Toggling voice - current:", voiceEnabled);
-              setVoiceEnabled(!voiceEnabled);
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            }}
-          >
-            <Text style={styles.settingText}>Voice prompts</Text>
-            <View style={[styles.toggle, voiceEnabled && styles.toggleActive]}>
-              <View style={[styles.toggleCircle, voiceEnabled && styles.toggleCircleActive]} />
-            </View>
-          </TouchableOpacity>
+            <Text style={styles.modalText}>
+              Practitioners use a personal mantra given during instruction.
+            </Text>
+
+            <Text style={styles.modalText}>
+              The technique is effortless. When thoughts arise, the practitioner gently returns to the mantra without control or concentration.
+            </Text>
+
+            <Text style={styles.modalSectionTitle}>Benefits</Text>
+            <Text style={styles.modalText}>
+              Benefits often reported include:
+            </Text>
+            <Text style={styles.modalBullet}>- Reduced stress</Text>
+            <Text style={styles.modalBullet}>- Deep rest</Text>
+            <Text style={styles.modalBullet}>- Increased clarity</Text>
+            <Text style={styles.modalBullet}>- Improved emotional stability</Text>
+
+            <Text style={styles.modalSectionTitle}>Important</Text>
+            <Text style={styles.modalText}>
+              This app is designed ONLY for people who have already learned Transcendental Meditation from a certified teacher and have received their personal mantra.
+            </Text>
+
+            <Text style={styles.modalText}>
+              The app does NOT teach the technique. It does NOT provide a mantra. It is simply a structured timer to support daily practice.
+            </Text>
+
+            <Text style={styles.modalSectionTitle}>Settings</Text>
+            
+            <TouchableOpacity 
+              style={styles.settingRow}
+              onPress={() => {
+                console.log("Toggling chime - current:", chimeEnabled);
+                setChimeEnabled(!chimeEnabled);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }}
+            >
+              <Text style={styles.settingText}>Chime at 20:00</Text>
+              <View style={[styles.toggle, chimeEnabled && styles.toggleActive]}>
+                <View style={[styles.toggleCircle, chimeEnabled && styles.toggleCircleActive]} />
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={styles.settingRow}
+              onPress={() => {
+                console.log("Toggling voice - current:", voiceEnabled);
+                setVoiceEnabled(!voiceEnabled);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }}
+            >
+              <Text style={styles.settingText}>Voice prompts</Text>
+              <View style={[styles.toggle, voiceEnabled && styles.toggleActive]}>
+                <View style={[styles.toggleCircle, voiceEnabled && styles.toggleCircleActive]} />
+              </View>
+            </TouchableOpacity>
+          </ScrollView>
         </View>
-      ) : null}
+      </Modal>
     </View>
   );
 }
@@ -195,6 +263,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  infoButton: {
+    position: 'absolute',
+    top: 60,
+    left: 24,
+    padding: 8,
+    zIndex: 10,
   },
   header: {
     paddingTop: 60,
@@ -215,10 +290,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   timerText: {
-    fontSize: 72,
+    fontSize: 120,
     fontWeight: '200',
     color: colors.text,
-    letterSpacing: 4,
+    letterSpacing: 8,
     marginBottom: 40,
   },
   phaseText: {
@@ -229,65 +304,100 @@ const styles = StyleSheet.create({
     maxWidth: 300,
     lineHeight: 28,
   },
-  buttonContainer: {
+  bottomButtonContainer: {
+    flexDirection: 'row',
     paddingHorizontal: 24,
-    paddingBottom: 120,
+    paddingBottom: 60,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
   },
-  startButton: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: colors.primary,
+  startPauseButton: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.buttonGreen,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.accent,
   },
-  startButtonText: {
-    fontSize: 24,
-    fontWeight: '300',
-    color: colors.text,
-    letterSpacing: 2,
-  },
-  stopButton: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: colors.secondary,
+  restartButton: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.buttonBrown,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.accent,
   },
-  stopButtonText: {
-    fontSize: 24,
+  buttonText: {
+    fontSize: 20,
     fontWeight: '300',
     color: colors.text,
     letterSpacing: 2,
   },
-  settingsButton: {
-    position: 'absolute',
-    top: 60,
-    right: 24,
+  modalContainer: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 60,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.accent,
+  },
+  modalTitle: {
+    fontSize: 28,
+    fontWeight: '300',
+    color: colors.text,
+    letterSpacing: 1,
+  },
+  closeButton: {
     padding: 8,
   },
-  settingsPanel: {
-    position: 'absolute',
-    top: 120,
-    right: 24,
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    minWidth: 200,
+  modalContent: {
+    flex: 1,
+  },
+  modalContentContainer: {
+    paddingHorizontal: 24,
+    paddingVertical: 24,
+  },
+  modalSectionTitle: {
+    fontSize: 22,
+    fontWeight: '400',
+    color: colors.text,
+    marginTop: 24,
+    marginBottom: 12,
+    letterSpacing: 1,
+  },
+  modalText: {
+    fontSize: 16,
+    fontWeight: '300',
+    color: colors.textSecondary,
+    lineHeight: 24,
+    marginBottom: 16,
+  },
+  modalBullet: {
+    fontSize: 16,
+    fontWeight: '300',
+    color: colors.textSecondary,
+    lineHeight: 24,
+    marginBottom: 8,
+    paddingLeft: 16,
   },
   settingRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.accent,
   },
   settingText: {
     fontSize: 16,
