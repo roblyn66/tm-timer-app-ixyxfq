@@ -118,7 +118,6 @@ export default function HomeScreen() {
 
   const timeDisplay = formatTime(seconds);
   const phaseText = getPhaseText();
-  const buttonText = isRunning ? "Pause" : "Start";
 
   return (
     <View style={styles.container}>
@@ -152,14 +151,19 @@ export default function HomeScreen() {
 
       <View style={styles.bottomButtonContainer}>
         <TouchableOpacity style={styles.startPauseButton} onPress={handleStartPause}>
-          <Text style={styles.buttonText}>{buttonText}</Text>
+          <IconSymbol 
+            ios_icon_name={isRunning ? "pause.fill" : "play.fill"} 
+            android_material_icon_name={isRunning ? "pause" : "play-arrow"} 
+            size={32} 
+            color={colors.text} 
+          />
         </TouchableOpacity>
         
         <TouchableOpacity style={styles.restartButton} onPress={handleRestart}>
           <IconSymbol 
             ios_icon_name="arrow.clockwise" 
             android_material_icon_name="refresh" 
-            size={24} 
+            size={32} 
             color={colors.text} 
           />
         </TouchableOpacity>
@@ -313,9 +317,9 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   startPauseButton: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: colors.buttonGreen,
     justifyContent: 'center',
     alignItems: 'center',
@@ -326,17 +330,11 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.buttonBrown,
+    backgroundColor: colors.buttonGreen,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
     borderColor: colors.accent,
-  },
-  buttonText: {
-    fontSize: 20,
-    fontWeight: '300',
-    color: colors.text,
-    letterSpacing: 2,
   },
   modalContainer: {
     flex: 1,
